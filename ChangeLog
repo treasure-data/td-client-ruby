@@ -1,3 +1,8 @@
+== 2026-12-09 version 3.1.1
+
+* Remove the obsolete Pig hive_result_schema workaround and its eval of server
+  data; invalid JSON is now rejected with JSON::ParserError (#169).
+
 == 2026-11-02 version 3.1.0
 
 * Require HTTPClient 2.10.0 or later for its compromised eMudhra intermediate CA
