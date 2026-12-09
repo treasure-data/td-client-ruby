@@ -73,31 +73,7 @@ module Job
     if hive_result_schema.empty?
       hive_result_schema = nil
     else
-      begin
-        hive_result_schema = JSON.parse(hive_result_schema)
-      rescue JSON::ParserError => e
-        # this is a workaround for a Known Limitation in the Pig Engine which does not set a default, auto-generated
-        #   column name for anonymous columns (such as the ones that are generated from UDF like COUNT or SUM).
-        # The schema will contain 'nil' for the name of those columns and that breaks the JSON parser since it violates
-        #   the JSON syntax standard.
-        if type == :pig and hive_result_schema !~ /[\{\}]/
-          begin
-            # NOTE: this works because a JSON 2 dimensional array is the same as a Ruby one.
-            #   Any change in the format for the hive_result_schema output may cause a syntax error, in which case
-            #   this lame attempt at fixing the problem will fail and we will be raising the original JSON exception
-            hive_result_schema = eval(hive_result_schema)
-          rescue SyntaxError => ignored_e
-            raise e
-          end
-          hive_result_schema.each_with_index {|col_schema, idx|
-            if col_schema[0].nil?
-              col_schema[0] = "_col#{idx}"
-            end
-          }
-        else
-          raise e
-        end
-      end
+      hive_result_schema = JSON.parse(hive_result_schema)
     end
     priority = js['priority']
     retry_limit = js['retry_limit']

@@ -98,6 +98,21 @@ describe 'Job API' do
       end
     }
 
+    it 'should parse a JSON hive_result_schema' do
+      job = raw_jobs[0].merge('hive_result_schema' => '[["_col0","long"],["_col1","string"]]')
+      stub_api_request(:get, "/v3/job/show/#{e(job['job_id'])}").to_return(:body => job.to_json)
+
+      hive_result_schema = api.show_job(job['job_id'])[10]
+      expect(hive_result_schema).to eq([['_col0', 'long'], ['_col1', 'string']])
+    end
+
+    it 'should raise JSON::ParserError for an invalid hive_result_schema' do
+      job = raw_jobs[0].merge('hive_result_schema' => '[[nil,"long"]]')
+      stub_api_request(:get, "/v3/job/show/#{e(job['job_id'])}").to_return(:body => job.to_json)
+
+      expect { api.show_job(job['job_id']) }.to raise_error(JSON::ParserError)
+    end
+
     it 'should return an error with unknown id' do
       unknown_id = 10000000000
       body = {"message" => "Couldn't find Job with account_id = #{account_id}, id = #{unknown_id}"}
