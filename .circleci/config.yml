@@ -18,6 +18,14 @@ commands:
           shell: powershell.exe
           command: choco install msys2 -y
       - run:
+          # msys2 20261120.0.0 no longer initializes the pacman keyring on first run,
+          # which makes `ridk install` fail. Initialize it here, then stop the gpg
+          # daemons pacman-key started (they live under the pacman homedir) so the
+          # step's process tree can exit.
+          name: "Initialize MSYS2 pacman keyring"
+          command: |
+            /c/tools/msys64/usr/bin/bash.exe -lc 'pacman-key --init && pacman-key --populate msys2; gpgconf --homedir /etc/pacman.d/gnupg --kill all'
+      - run:
           name: "Install Ruby devkit"
           shell: powershell.exe
           command: ridk install 2 3
